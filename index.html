@@ -8,74 +8,71 @@
   <style>
     :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
     *{box-sizing:border-box}
-    html,body{width:100%;height:100%;margin:0;overflow:hidden}
-    #portfolio{display:block;width:100%;height:100%;height:100dvh;border:0;background:#07110f}
-    .theme-picker{position:fixed;right:1rem;bottom:1rem;z-index:20;color:#f4fff8}
-    .theme-toggle{border:1px solid #476356;border-radius:999px;background:#10231b;color:inherit;padding:.75rem 1rem;font:600 .95rem system-ui;box-shadow:0 6px 24px #0008;cursor:pointer}
-    .theme-toggle:hover,.theme-toggle:focus-visible{border-color:#73f0b2;outline:3px solid #73f0b2;outline-offset:3px}
-    .theme-panel{position:absolute;right:0;bottom:calc(100% + .65rem);width:min(19rem,calc(100vw - 2rem));padding:1rem;border:1px solid #476356;border-radius:1rem;background:#0b1712;box-shadow:0 12px 36px #0009}
-    .theme-panel[hidden]{display:none}
-    .theme-panel h2{margin:0 0 .25rem;font-size:1rem}
-    .theme-panel p{margin:0 0 .8rem;color:#c0d0c6;font-size:.85rem}
-    .swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-    .swatch{display:flex;align-items:center;gap:.55rem;min-height:2.7rem;padding:.45rem .6rem;border:1px solid #476356;border-radius:.65rem;background:#10231b;color:#f4fff8;text-align:left;font:600 .85rem system-ui;cursor:pointer}
-    .swatch:hover,.swatch:focus-visible{border-color:#fff;outline:2px solid #fff;outline-offset:2px}
-    .swatch[aria-pressed="true"]{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
-    .dot{width:1rem;height:1rem;flex:none;border-radius:50%;background:var(--dot);border:1px solid #ffffff80}
+    html,body{width:100%;height:100%;height:100dvh;margin:0;overflow:hidden}
+    #portfolio{display:block;width:100%;height:100%;border:0;background:#07110f}
+    .phoenix-theme{position:fixed;right:1rem;bottom:1rem;z-index:20;display:flex;align-items:center;gap:.65rem;min-height:3.25rem;padding:.7rem 1rem;border:2px solid #73f0b2;border-radius:999px;background:#10231b;color:#f4fff8;font:700 .95rem system-ui;box-shadow:0 6px 24px #0009;cursor:pointer;transition:transform .18s ease,background-color .2s ease,border-color .2s ease}
+    .phoenix-theme:hover{transform:translateY(-2px)}
+    .phoenix-theme:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    .phoenix-icon{font-size:1.45rem;line-height:1}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:480px){.theme-picker{right:.65rem;bottom:.65rem}.theme-toggle{padding:.65rem .85rem}}
+    @media(max-width:480px){.phoenix-theme{right:.65rem;bottom:.65rem;min-height:3rem;padding:.6rem .85rem}}
+    @media(prefers-reduced-motion:reduce){.phoenix-theme{transition:none}}
   </style>
 </head>
 <body>
   <iframe id="portfolio" src="./portfolio.html" title="Portfolio de Kaba Ibrahima"></iframe>
-  <aside class="theme-picker" aria-label="Personnalisation des couleurs">
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-panel">🎨 Thème : Vert</button>
-    <div class="theme-panel" id="theme-panel" hidden>
-      <h2>Choisir une couleur</h2>
-      <p>Les thèmes gardent un contraste lisible.</p>
-      <div class="swatches" role="group" aria-label="Thèmes disponibles">
-        <button class="swatch" type="button" data-theme="green" aria-pressed="true"><span class="dot" style="--dot:#73f0b2"></span>Vert</button>
-        <button class="swatch" type="button" data-theme="blue" aria-pressed="false"><span class="dot" style="--dot:#69b7ff"></span>Bleu</button>
-        <button class="swatch" type="button" data-theme="violet" aria-pressed="false"><span class="dot" style="--dot:#c6a0ff"></span>Violet</button>
-        <button class="swatch" type="button" data-theme="amber" aria-pressed="false"><span class="dot" style="--dot:#ffc45c"></span>Ambre</button>
-        <button class="swatch" type="button" data-theme="rose" aria-pressed="false"><span class="dot" style="--dot:#ff8fa3"></span>Rose</button>
-        <button class="swatch" type="button" data-theme="light" aria-pressed="false"><span class="dot" style="--dot:#08796f"></span>Clair</button>
-      </div>
-      <span class="sr-only" id="theme-status" role="status" aria-live="polite"></span>
-    </div>
-  </aside>
+  <button class="phoenix-theme" id="phoenix-theme" type="button" aria-label="Changer le thème de couleur" title="Cliquer pour changer la couleur">
+    <span class="phoenix-icon" aria-hidden="true">🐦‍🔥</span><span id="theme-label">Thème : Vert</span>
+  </button>
+  <span class="sr-only" id="theme-status" role="status" aria-live="polite"></span>
   <script>
     (function(){
-      var palettes={
-        green:{label:'Vert',scheme:'dark',bg:'#07110f',surface:'#0d1b18',surface2:'#11231e',text:'#edf7f1',muted:'#a1b5aa',line:'#29453a',accent:'#73f0b2',ink:'#062015'},
-        blue:{label:'Bleu',scheme:'dark',bg:'#07101b',surface:'#0d1b2b',surface2:'#13263b',text:'#edf5ff',muted:'#a9bdd3',line:'#304a65',accent:'#78bdff',ink:'#061a2b'},
-        violet:{label:'Violet',scheme:'dark',bg:'#100c1b',surface:'#1a1428',surface2:'#251b38',text:'#f4efff',muted:'#c0b2d8',line:'#493861',accent:'#d0adff',ink:'#201034'},
-        amber:{label:'Ambre',scheme:'dark',bg:'#171006',surface:'#21190c',surface2:'#30230f',text:'#fff7e8',muted:'#d1bea0',line:'#554326',accent:'#ffd078',ink:'#2b1c00'},
-        rose:{label:'Rose',scheme:'dark',bg:'#180b11',surface:'#24121a',surface2:'#341923',text:'#fff0f3',muted:'#d3aeb8',line:'#57313d',accent:'#ff9bae',ink:'#310915'},
-        light:{label:'Clair',scheme:'light',bg:'#f4f8f6',surface:'#ffffff',surface2:'#eaf2ee',text:'#14251e',muted:'#4c6258',line:'#c5d5cc',accent:'#08796f',ink:'#ffffff'}
-      };
-      var frame=document.getElementById('portfolio'),toggle=document.getElementById('theme-toggle'),panel=document.getElementById('theme-panel'),status=document.getElementById('theme-status'),selected='green';
-      function apply(name){
-        var p=palettes[name];if(!p)return;
-        selected=name;toggle.textContent='🎨 Thème : '+p.label;
-        document.querySelectorAll('.swatch').forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.theme===name));});
-        try{localStorage.setItem('portfolio-theme',name);}catch(e){}
+      var themes=[
+        {name:'Vert',scheme:'dark',bg:'#07110f',surface:'#0d1b18',surface2:'#11231e',text:'#edf7f1',muted:'#a1b5aa',line:'#29453a',accent:'#73f0b2',ink:'#062015'},
+        {name:'Bleu',scheme:'dark',bg:'#07101b',surface:'#0d1b2b',surface2:'#13263b',text:'#edf5ff',muted:'#a9bdd3',line:'#304a65',accent:'#78bdff',ink:'#061a2b'},
+        {name:'Violet',scheme:'dark',bg:'#100c1b',surface:'#1a1428',surface2:'#251b38',text:'#f4efff',muted:'#c0b2d8',line:'#493861',accent:'#d0adff',ink:'#201034'},
+        {name:'Ambre',scheme:'dark',bg:'#171006',surface:'#21190c',surface2:'#30230f',text:'#fff7e8',muted:'#d1bea0',line:'#554326',accent:'#ffd078',ink:'#2b1c00'},
+        {name:'Rose',scheme:'dark',bg:'#180b11',surface:'#24121a',surface2:'#341923',text:'#fff0f3',muted:'#d3aeb8',line:'#57313d',accent:'#ff9bae',ink:'#310915'},
+        {name:'Clair',scheme:'light',bg:'#f4f8f6',surface:'#ffffff',surface2:'#eaf2ee',text:'#14251e',muted:'#4c6258',line:'#c5d5cc',accent:'#08796f',ink:'#ffffff'}
+      ];
+      var frame=document.getElementById('portfolio');
+      var button=document.getElementById('phoenix-theme');
+      var label=document.getElementById('theme-label');
+      var status=document.getElementById('theme-status');
+      var index=0;
+      try{var saved=Number(localStorage.getItem('portfolio-theme-index'));if(Number.isInteger(saved)&&saved>=0&&saved<themes.length)index=saved;}catch(e){}
+      function apply(){
+        var theme=themes[index];
+        label.textContent='Thème : '+theme.name;
+        button.style.backgroundColor=theme.surface;
+        button.style.borderColor=theme.accent;
+        button.style.color=theme.text;
+        button.setAttribute('aria-label','Changer le thème de couleur. Thème actuel : '+theme.name);
+        try{localStorage.setItem('portfolio-theme-index',String(index));}catch(e){}
         try{
-          var root=frame.contentDocument.documentElement;
-          root.style.colorScheme=p.scheme;
-          root.style.setProperty('--bg',p.bg);root.style.setProperty('--surface',p.surface);root.style.setProperty('--surface-2',p.surface2);
-          root.style.setProperty('--text',p.text);root.style.setProperty('--muted',p.muted);root.style.setProperty('--line',p.line);
-          root.style.setProperty('--accent',p.accent);root.style.setProperty('--accent-ink',p.ink);
-          var body=frame.contentDocument.body;if(body)body.style.backgroundColor=p.bg;
-          status.textContent='Thème '+p.label+' activé.';
-        }catch(e){status.textContent='Le thème sera appliqué lorsque le portfolio aura fini de charger.';}
+          var doc=frame.contentDocument;
+          var root=doc.documentElement;
+          root.style.colorScheme=theme.scheme;
+          root.style.setProperty('--bg',theme.bg);
+          root.style.setProperty('--surface',theme.surface);
+          root.style.setProperty('--surface-2',theme.surface2);
+          root.style.setProperty('--text',theme.text);
+          root.style.setProperty('--muted',theme.muted);
+          root.style.setProperty('--line',theme.line);
+          root.style.setProperty('--accent',theme.accent);
+          root.style.setProperty('--accent-ink',theme.ink);
+          root.style.setProperty('--card',theme.surface);
+          root.style.setProperty('--fg',theme.text);
+          root.style.setProperty('--navy',theme.text);
+          root.style.setProperty('--soft',theme.surface2);
+          root.style.setProperty('--grid',theme.line);
+          doc.body.style.backgroundColor=theme.bg;
+        }catch(e){}
+        status.textContent='Thème '+theme.name+' activé.';
       }
-      frame.addEventListener('load',function(){apply(selected);});
-      toggle.addEventListener('click',function(){var open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));panel.hidden=open;if(!open)panel.querySelector('button').focus();});
-      document.querySelectorAll('.swatch').forEach(function(button){button.addEventListener('click',function(){apply(button.dataset.theme);toggle.setAttribute('aria-expanded','false');panel.hidden=true;toggle.focus();});});
-      document.addEventListener('keydown',function(event){if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();}});
-      try{var saved=localStorage.getItem('portfolio-theme');if(palettes[saved])selected=saved;}catch(e){}
-      apply(selected);
+      frame.addEventListener('load',apply);
+      button.addEventListener('click',function(){index=(index+1)%themes.length;apply();});
+      apply();
     })();
   </script>
 </body>
